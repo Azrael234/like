@@ -9,24 +9,14 @@
   "stats": {
   },
   "inbound": {
-    "port": 10000,
-    "listen": "127.0.0.1",
+    "port": 10092,
+    "listen":"127.0.0.1",
     "protocol": "vmess",
     "settings": {
       "clients": []
     },
-    "sniffing": {
-        "enabled": true,
-        "destOverride": [
-          "http",
-          "tls"
-        ]
-      },
     "streamSettings": {
-        "network": "ws",
-        "wsSettings": {
-        "path": "/flyfly"
-        }
+        "network": "tcp"
       },
     "tag": "proxy"
   },
@@ -119,6 +109,13 @@
           "domain:so.com",
           "domain:so.cn",
 		  "domain:aboluowang.com"
+     ]
+	  },
+	  {
+        "type": "field",
+        "outboundTag": "netflix", 
+        "domains": [
+           "geosite:netflix"
      ]
 	  }
 	  ]
