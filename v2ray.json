@@ -1,4 +1,9 @@
 {
+  "log": {
+    "loglevel": "warning",
+    "access": "/var/log/xray/access.log",
+    "error": "/var/log/xray/error.log"
+  },
   "api": {
     "services": [
       "HandlerService",
@@ -6,75 +11,101 @@
     ],
     "tag": "api"
   },
-  "stats": {
+  "policy": {
+    "levels": {
+      "1": {
+        "handshake": 4,
+        "connIdle": 300,
+        "uplinkOnly": 5,
+        "downlinkOnly": 30,
+        "bufferSize": 0,
+        "statsUserUplink": true,
+        "statsUserDownlink": true
+      }
+    }
   },
-  "inbound": {
-    "port": 10000,
-    "listen": "127.0.0.1",
-    "protocol": "vmess",
-    "settings": {
-      "clients": []
-    },
-    "sniffing": {
+  "inbounds": [
+    {
+      "port": 10022,
+      "listen": "127.0.0.1",
+      "protocol": "vless",
+      "settings": {
+        "clients": [],
+        "decryption": "none"
+      },
+      "sniffing": {
         "enabled": true,
         "destOverride": [
           "http",
           "tls"
         ]
       },
-    "streamSettings": {
-        "network": "ws",
-        "wsSettings": {
-        "path": "/flyfly"
+      "streamSettings": {
+        "network": "tcp",
+        "security": "reality",
+        "realitySettings": {
+          "show": false,
+          "dest": "$DEST_DOMAIN:443",
+          "xver": 0,
+          "serverNames": [
+            "$SNI"
+          ],
+          "privateKey": "$PRIVATE_KEY",
+          "shortIds": [
+            "",
+            "$SHORT_ID"
+          ],
+          "fingerprint": "$FINGERPRINT"
         }
       },
-    "tag": "proxy"
-  },
-  "inboundDetour": [{
-    "listen": "0.0.0.0",
-    "port": 8301,
-    "protocol": "dokodemo-door",
-    "settings": {
-      "address": "0.0.0.0"
+      "tag": "proxy"
     },
-    "tag": "api"
-  }],
-  "log": {
-    "loglevel": "warning",
-    "access": "/var/log/xray/access.log",
-    "error": "/var/log/xray/error.log"
-  },
-"outbounds": [{
-    "protocol": "freedom",
-    "settings": {}
-  },
-  {
+    {
+      "listen": "0.0.0.0",
+      "port": 8301,
+      "protocol": "dokodemo-door",
+      "settings": {
+        "address": "0.0.0.0",
+        "network": "tcp,udp",
+        "timeout": 0
+      },
+      "tag": "api"
+    }
+  ],
+  "outbounds": [
+    {
+      "protocol": "freedom",
+      "settings": {},
+      "tag": "direct"
+    },
+    {
       "protocol": "blackhole",
       "settings": {},
       "tag": "block"
     }
   ],
   "routing": {
-    "settings": {
-      "rules": [{
+    "strategy": "rules",
+    "rules": [
+      {
+        "type": "field",
         "inboundTag": [
           "api"
         ],
-        "outboundTag": "api",
-        "type": "field"
+        "outboundTag": "api"
       },
-	{
+      {
         "type": "field",
         "outboundTag": "block",
         "protocol": [
           "bittorrent"
         ]
       },
-	  {
+      {
         "type": "field",
-        "outboundTag": "block", 
+        "outboundTag": "block",
         "domain": [
-           "domain:epochtimes.com",
+          "domain:epochtimes.com",
           "domain:epochtimes.com.tw",
           "domain:epochtimes.fr",
           "domain:epochtimes.de",
@@ -116,26 +147,12 @@
 		  "domain:hongzhi.li",
 		  "domain:bannedbook.org",
 		  "domain:zhuanfl.com",
-          "domain:so.com",
-          "domain:so.cn",
+      "domain:so.com",
+      "domain:so.cn",
 		  "domain:aboluowang.com"
-     ]
-	  }
-	  ]
-    },
-    "strategy": "rules"
-  },
-  "policy": {
-    "levels": {
-      "1": {
-        "handshake": 4,
-        "connIdle": 300,
-        "uplinkOnly": 5,
-        "downlinkOnly": 30,
-		"bufferSize": 0,
-        "statsUserUplink": true,
-        "statsUserDownlink": true
+        ]
       }
-    }
-  }
+    ]
+  },
+  "stats": {}
 }

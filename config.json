@@ -5,8 +5,8 @@
     "Mysql_Password": "$configpasswd",
     "Mysql_Db": "$configuser",
     "Mysql_TLS": "false",
-    "Mysql_MaxOpenConns": 1000,
-    "Mysql_MaxIdleConns": 100,
+    "Mysql_MaxOpenConns": 100,
+    "Mysql_MaxIdleConns": 10,
     "V2rayClientAddr": "127.0.0.1:8301",
     "V2rayTag": "proxy",
     "Email": "@test.com",
@@ -14,4 +14,6 @@
     "Level": 1,
     "CheckRate": 60,
     "Consumptionratio": $multiple
+    "Encryption": "none",
+    "Flow": "xtls-rprx-vision"
 }
